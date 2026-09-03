@@ -1,0 +1,100 @@
+import 'package:persistent_sync/data/dto.dart';
+import 'package:persistent_sync/data/repository.dart';
+import 'package:persistent_sync/persistent/local/cached_remote_repository.dart';
+import 'package:persistent_sync/persistent/local/local_repository.dart';
+import 'package:tar_lib/component/extension/list_extension.dart';
+
+/// КЕШИРОВАНИЕ ЛОКАЛЬНЫЙ И ВНЕШНИЙ РЕПОЗИТОРИЙ
+/// Локальный репозиторий кеширует Инкогнито и Пользователя Внешнего репозитория (ПВР)
+/// Инкогнито для userId == 0, иначе ПВР
+/// Алгоритм кеширования:
+/// Для Инкогнито, _cached берет из Drift
+/// Для ПВЗ:
+/// _cached берет из Drift, если есть данные,
+/// иначе запрашивает данные с (Внешнего Репозитория) и пишет в Drift
+/// LogOut стирает данные ПВР из Drift, для синхронизации кеш и ПВР
+///
+abstract class PersistentSyncInterface<T> {
+  const PersistentSyncInterface();
+  Future<T?> getItem({dynamic filter});
+  Future<List<T>?>? getItems({int? page, int? perPage, dynamic filter});
+  Future<T?> upsertItem(T item);
+  Future<List<T>?> upsertItems(List<T> items);
+  Future<List<T>?> deleteItems({dynamic filter});
+  Future<bool> setCache(List<T> items);
+  Future<bool> resetCache(List<T> items);
+}
+
+abstract class PersistentSync<T extends PersyncDto>
+    extends PersistentSyncInterface<T> {
+  List<T> cached = [];
+  final PersyncLocalRepository<T> localRepository;
+  final PersyncCachedRemoteRepository<T> cachedRemoteRepository;
+  PersistentSyncInterface<T>? currentRepository;
+  int get page => 0;
+  int get perPage => 10;
+
+  PersistentSync(this.localRepository, this.cachedRemoteRepository);
+
+  List<T> get items => cached;
+
+  Future<bool> restore(PersyncRepository repository) async {
+    updateRepositoryType(repository);
+    final items = await getItems(page: page, perPage: perPage) ?? [];
+    return resetCache(items);
+  }
+
+  @override
+  Future<T?> getItem({dynamic filter}) async {
+    return await currentRepository?.getItem(filter: filter);
+  }
+
+  @override
+  Future<List<T>?>? getItems({int? page, int? perPage, dynamic filter}) =>
+      currentRepository?.getItems(page: page, perPage: perPage, filter: filter);
+
+  @override
+  Future<T?> upsertItem(T item) async {
+    final result = await currentRepository?.upsertItem(item);
+    if (result != null) cached.upsertBegin([result], (e) => e.id);
+    return result;
+  }
+
+  @override
+  Future<List<T>?> upsertItems(List<T> items) async {
+    final result = await currentRepository?.upsertItems(items);
+    if (result != null) cached.upsertBegin(result, (e) => e.id);
+    return result;
+  }
+
+  @override
+  Future<List<T>?> deleteItems({dynamic filter}) async {
+    final items = await currentRepository?.deleteItems(filter: filter);
+    if (items != null) cached.removeBy(items, (it) => it.id);
+    return items;
+  }
+
+  @override
+  Future<bool> resetCache(List<T>? items) async {
+    if (items == null) return false;
+    cached = items;
+    return true;
+  }
+
+  @override
+  Future<bool> setCache(List<T>? items) async {
+    if (items == null) return false;
+    cached.addAll(items);
+    return true;
+  }
+
+  void updateRepositoryType(PersyncRepository repository) {
+    cached = [];
+    currentRepository = null;
+    if (repository.isIncognito) {
+      currentRepository = localRepository;
+    } else if (repository.isRemoteCache) {
+      currentRepository = cachedRemoteRepository;
+    }
+  }
+}
