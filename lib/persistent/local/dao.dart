@@ -1,11 +1,19 @@
+import 'package:persistent_sync/data/filter_dto.dart';
+
 abstract class PersyncDao<T> {
-  Future<T?> getItem({dynamic filter});
+  dynamic persyncStatus;
 
-  Future<List<T>> getItems({int? page, int? perPage, dynamic filter});
+  Future<T?> createItem(T item) => Future.value();
 
-  Future<T> upsertItem(T item);
+  Future<List<T>?> createItems(List<T> items) => Future.value();
 
-  Future<List<T>?> upsertItems(List<T> items);
+  Future<T?> getItem({dynamic filter}) => Future.value();
 
-  Future<List<T>> deleteItems({dynamic filter});
+  Future<List<T>?> getItems({PersyncFilterDto? filter}) => Future.value();
+
+  Future<T?> upsertItem(T item) => Future.value();
+
+  Future<List<T>?> upsertItems(List<T> items) => Future.value();
+
+  Future<List<T>?> deleteItems({dynamic filter}) => Future.value();
 }

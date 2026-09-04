@@ -1,15 +1,21 @@
 import 'package:persistent_sync/data/dto.dart';
+import 'package:persistent_sync/data/filter_dto.dart';
 
 abstract class PersyncNetworkHandler<T extends PersyncDto> {
-  const PersyncNetworkHandler();
+  dynamic persyncStatus;
 
-  Future<T?> handleGetItemRequest();
+  Future<T?> handleCreateItemRequest(T item) => Future.value();
 
-  Future<List<T>?> handleGetItemsRequest({int? page, int? perPage});
+  Future<List<T>?> handleCreateItemsRequest(List<T> items) => Future.value();
 
-  Future<T?> handleSetItemRequest(T item);
+  Future<T?> handleGetItemRequest() => Future.value();
 
-  Future<List<T>?> handleSetItemsRequest(List<T> items);
+  Future<List<T>?> handleGetItemsRequest({PersyncFilterDto? filter}) =>
+      Future.value();
 
-  Future<List<T>?> handleDeleteItemsRequest();
+  Future<T?> handleUpsertItemRequest(T item) => Future.value();
+
+  Future<List<T>?> handleUpsertItemsRequest(List<T> items) => Future.value();
+
+  Future<List<T>?> handleDeleteItemsRequest() => Future.value();
 }

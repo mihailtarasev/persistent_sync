@@ -1,3 +1,4 @@
+import 'package:persistent_sync/data/filter_dto.dart';
 import 'package:persistent_sync/data/list_dto.dart';
 import 'package:persistent_sync/persistent_sync.dart';
 import 'package:tar_lib/component/widget/list/repository/tar_list_repository.dart';
@@ -22,7 +23,8 @@ class PersyncListRepository<T extends PersyncListDto>
 
   @override
   Future<(bool, List<T>?)> getResponse(int page) async {
-    final items = await repository.getItems(page: page, perPage: perPage);
+    final filter = PersyncFilterDto(page: page, perPage: perPage);
+    final items = await repository.getItems(filter: filter);
     final success = items != null;
     return Future.value((success, items));
   }

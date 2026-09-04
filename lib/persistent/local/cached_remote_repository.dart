@@ -1,4 +1,5 @@
 import 'package:persistent_sync/data/dto.dart';
+import 'package:persistent_sync/data/filter_dto.dart';
 import 'package:persistent_sync/persistent/local/local_repository.dart';
 import 'package:persistent_sync/persistent/remote/remote_repository.dart';
 import 'package:persistent_sync/persistent_sync.dart';
@@ -12,6 +13,22 @@ class PersyncCachedRemoteRepository<T extends PersyncDto>
     this.remoteRepository,
     this.remoteCacheRepository,
   );
+  @override
+  dynamic get persyncStatus => remoteRepository.persyncStatus;
+
+  @override
+  Future<T?> createItem(T item) async {
+    final remote = await remoteRepository.createItem(item);
+    if (remote != null) await remoteCacheRepository.createItem(remote);
+    return remote;
+  }
+
+  @override
+  Future<List<T>?> createItems(List<T> items) async {
+    final remote = await remoteRepository.createItems(items);
+    if (remote != null) await remoteCacheRepository.createItems(remote);
+    return remote;
+  }
 
   @override
   Future<T?> getItem({dynamic filter}) async {
@@ -24,18 +41,10 @@ class PersyncCachedRemoteRepository<T extends PersyncDto>
   }
 
   @override
-  Future<List<T>?> getItems({int? page, int? perPage, dynamic filter}) async {
-    final remoteCache = await remoteCacheRepository.getItems(
-      page: page,
-      perPage: perPage,
-      filter: filter,
-    );
+  Future<List<T>?> getItems({PersyncFilterDto? filter}) async {
+    final remoteCache = await remoteCacheRepository.getItems(filter: filter);
     if (remoteCache != null) return remoteCache;
-    final remote = await remoteRepository.getItems(
-      page: page,
-      perPage: perPage,
-      filter: filter,
-    );
+    final remote = await remoteRepository.getItems(filter: filter);
     if (remote == null) return null;
     await setCache(remote);
     return remote;
