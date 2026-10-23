@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:persistent_sync/data/dto.dart';
 import 'package:persistent_sync/data/filter_dto.dart';
 import 'package:persistent_sync/persistent/local/dao.dart';
@@ -5,38 +6,39 @@ import 'package:persistent_sync/persistent_sync.dart';
 
 class PersyncLocalRepository<T extends PersyncDto>
     extends PersistentSyncInterface<T> {
-  final PersyncDao<T> _dao;
-  PersyncLocalRepository(this._dao);
+  @protected
+  final PersyncDao<T> dao;
+  PersyncLocalRepository(this.dao);
 
   @override
-  dynamic get persyncStatus => _dao.persyncStatus;
+  dynamic get persyncStatus => dao.persyncStatus;
 
   @override
-  Future<T?> createItem(T item) => _dao.createItem(item);
+  Future<T?> createItem(T item) => dao.createItem(item);
 
   @override
-  Future<List<T>?> createItems(List<T> items) => _dao.createItems(items);
+  Future<List<T>?> createItems(List<T> items) => dao.createItems(items);
 
   @override
-  Future<T?> getItem({dynamic filter}) => _dao.getItem(filter: filter);
+  Future<T?> getItem({dynamic filter}) => dao.getItem(filter: filter);
 
   @override
   Future<List<T>?> getItems({PersyncFilterDto? filter}) =>
-      _dao.getItems(filter: filter);
+      dao.getItems(filter: filter);
 
   @override
-  Future<T?> upsertItem(T item) => _dao.upsertItem(item);
+  Future<T?> upsertItem(T item) => dao.upsertItem(item);
 
   @override
-  Future<List<T>?> upsertItems(List<T> items) => _dao.upsertItems(items);
+  Future<List<T>?> upsertItems(List<T> items) => dao.upsertItems(items);
 
   @override
   Future<List<T>?> deleteItems({dynamic filter}) =>
-      _dao.deleteItems(filter: filter);
+      dao.deleteItems(filter: filter);
 
   @override
   Future<bool> setCache(List<T> items) async {
-    await _dao.upsertItems(items);
+    await dao.upsertItems(items);
     return true;
   }
 

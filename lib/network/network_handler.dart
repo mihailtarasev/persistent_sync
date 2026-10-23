@@ -8,14 +8,15 @@ abstract class PersyncNetworkHandler<T extends PersyncDto> {
 
   Future<List<T>?> handleCreateItemsRequest(List<T> items) => Future.value();
 
-  Future<T?> handleGetItemRequest() => Future.value();
+  Future<T?> handleGetItemRequest({PersyncFilterDto? filter}) => Future.value();
 
   Future<List<T>?> handleGetItemsRequest({PersyncFilterDto? filter}) =>
       Future.value();
 
-  Future<T?> handleUpsertItemRequest(T item) => Future.value();
+  Future<T?> handleUpsertItemRequest(T? item) => Future.value();
 
   Future<List<T>?> handleUpsertItemsRequest(List<T> items) => Future.value();
 
-  Future<List<T>?> handleDeleteItemsRequest() => Future.value();
+  Future<dynamic> handleDeleteItemsRequest({PersyncFilterDto? filter}) =>
+      Future.value();
 }

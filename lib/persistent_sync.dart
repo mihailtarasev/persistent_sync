@@ -23,7 +23,7 @@ abstract class PersistentSyncInterface<T> {
   Future<List<T>?>? getItems({PersyncFilterDto? filter});
   Future<T?> upsertItem(T item);
   Future<List<T>?> upsertItems(List<T> items);
-  Future<List<T>?> deleteItems({dynamic filter});
+  Future<dynamic> deleteItems({dynamic filter});
   Future<bool> setCache(List<T> items);
   Future<bool> resetCache(List<T> items);
   dynamic get persyncStatus;
