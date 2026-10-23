@@ -1,9 +1,6 @@
 import 'package:persistent_sync/data/dto.dart';
 import 'package:persistent_sync/data/filter_dto.dart';
-import 'package:persistent_sync/data/repository.dart';
-import 'package:persistent_sync/persistent/local/cached_remote_repository.dart';
-import 'package:persistent_sync/persistent/local/local_repository.dart';
-import 'package:tar_lib/component/extension/list_extension.dart';
+import 'package:persistent_sync/extension/list_extension.dart';
 
 /// КЕШИРОВАНИЕ ЛОКАЛЬНЫЙ И ВНЕШНИЙ РЕПОЗИТОРИЙ
 /// Локальный репозиторий кеширует Инкогнито и Пользователя Внешнего репозитория (ПВР)
@@ -15,8 +12,8 @@ import 'package:tar_lib/component/extension/list_extension.dart';
 /// иначе запрашивает данные с (Внешнего Репозитория) и пишет в Drift
 /// LogOut стирает данные ПВР из Drift, для синхронизации кеш и ПВР
 ///
-abstract class PersistentSyncInterface<T> {
-  const PersistentSyncInterface();
+abstract interface class PersistentSyncInterface<T> {
+  PersistentSyncInterface();
   Future<T?> createItem(T item);
   Future<List<T>?> createItems(List<T> items);
   Future<T?> getItem({dynamic filter});
@@ -29,22 +26,28 @@ abstract class PersistentSyncInterface<T> {
   dynamic get persyncStatus;
 }
 
-abstract class PersistentSync<T extends PersyncDto>
-    extends PersistentSyncInterface<T> {
+class PersistentSync<T extends PersyncDto> extends PersistentSyncInterface<T> {
   List<T> cached = [];
-  final PersyncLocalRepository<T> localRepository;
-  final PersyncCachedRemoteRepository<T> cachedRemoteRepository;
-  PersistentSyncInterface<T>? currentRepository;
-  int get page => 0;
-  int get perPage => 10;
+  final PersistentSyncInterface<T> _localRepository;
+  final PersistentSyncInterface<T> _cachedRemoteRepository;
+  late PersistentSyncInterface<T> _currentRepository;
+  final int page;
+  final int perPage;
   List<T> get items => cached;
   @override
-  dynamic get persyncStatus => currentRepository?.persyncStatus;
+  dynamic get persyncStatus => _currentRepository.persyncStatus;
 
-  PersistentSync(this.localRepository, this.cachedRemoteRepository);
+  PersistentSync(
+    this._localRepository,
+    this._cachedRemoteRepository, {
+    this.page = 0,
+    this.perPage = 10,
+  }) {
+    _currentRepository = _localRepository;
+  }
 
-  Future<List<T>?> restore(PersyncRepository repository) async {
-    updateRepositoryType(repository);
+  Future<List<T>?> restore(bool isRemoteCache) async {
+    updateRepositoryType(isRemoteCache);
     final items = await getItems(
       filter: PersyncFilterDto(page: page, perPage: perPage),
     );
@@ -54,44 +57,49 @@ abstract class PersistentSync<T extends PersyncDto>
 
   @override
   Future<T?> createItem(T item) async {
-    final result = await currentRepository?.createItem(item);
+    final result = await _currentRepository.createItem(item);
     if (result != null) cached.upsertBegin([result], (e) => e.id);
     return result;
   }
 
   @override
   Future<List<T>?> createItems(List<T> items) async {
-    final result = await currentRepository?.createItems(items);
+    final result = await _currentRepository.createItems(items);
     if (result != null) cached.upsertBegin(result, (e) => e.id);
     return result;
   }
 
   @override
   Future<T?> getItem({dynamic filter}) async {
-    return await currentRepository?.getItem(filter: filter);
+    final result = await _currentRepository.getItem(filter: filter);
+    if (result != null) cached.upsertBegin([result], (e) => e.id);
+    return result;
   }
 
   @override
-  Future<List<T>?>? getItems({PersyncFilterDto? filter}) =>
-      currentRepository?.getItems(filter: filter);
+  Future<List<T>?>? getItems({PersyncFilterDto? filter}) async {
+    final result = await _currentRepository.getItems(filter: filter);
+    if (result != null) cached.upsertBegin(result, (e) => e.id);
+    return result;
+  }
 
   @override
   Future<T?> upsertItem(T item) async {
-    final result = await currentRepository?.upsertItem(item);
+    final result = await _currentRepository.upsertItem(item);
     if (result != null) cached.upsertBegin([result], (e) => e.id);
     return result;
   }
 
   @override
   Future<List<T>?> upsertItems(List<T> items) async {
-    final result = await currentRepository?.upsertItems(items);
+    final result = await _currentRepository.upsertItems(items);
     if (result != null) cached.upsertBegin(result, (e) => e.id);
     return result;
   }
 
   @override
   Future<List<T>?> deleteItems({dynamic filter}) async {
-    final items = await currentRepository?.deleteItems(filter: filter);
+    final items = await _currentRepository.deleteItems(filter: filter);
     if (items != null) cached.removeBy(items, (it) => it.id);
     return items;
   }
@@ -110,13 +118,10 @@ abstract class PersistentSync<T extends PersyncDto>
     return true;
   }
 
-  void updateRepositoryType(PersyncRepository repository) {
+  void updateRepositoryType(bool isRemoteCache) {
     cached = [];
-    currentRepository = null;
-    if (repository.isIncognito) {
-      currentRepository = localRepository;
-    } else if (repository.isRemoteCache) {
-      currentRepository = cachedRemoteRepository;
-    }
+    _currentRepository = isRemoteCache
+        ? _cachedRemoteRepository
+        : _localRepository;
   }
 }

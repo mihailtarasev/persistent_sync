@@ -5,11 +5,11 @@ import 'package:persistent_sync/persistent/remote/remote_repository.dart';
 import 'package:persistent_sync/persistent_sync.dart';
 
 class PersyncCachedRemoteRepository<T extends PersyncDto>
-    extends PersistentSyncInterface<T> {
+    implements PersistentSyncInterface<T> {
   final PersyncRemoteRepository<T> remoteRepository;
   final PersyncLocalRepository<T> remoteCacheRepository;
 
-  const PersyncCachedRemoteRepository(
+  PersyncCachedRemoteRepository(
     this.remoteRepository,
     this.remoteCacheRepository,
   );

@@ -5,11 +5,11 @@ import 'package:persistent_sync/network/network_handler.dart';
 import 'package:persistent_sync/persistent_sync.dart';
 
 class PersyncRemoteRepository<T extends PersyncDto>
-    extends PersistentSyncInterface<T> {
+    implements PersistentSyncInterface<T> {
   @protected
   final PersyncNetworkHandler<T> network;
 
-  const PersyncRemoteRepository(this.network);
+  PersyncRemoteRepository(this.network);
 
   @override
   dynamic get persyncStatus => network.persyncStatus;

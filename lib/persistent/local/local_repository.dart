@@ -5,7 +5,7 @@ import 'package:persistent_sync/persistent/local/dao.dart';
 import 'package:persistent_sync/persistent_sync.dart';
 
 class PersyncLocalRepository<T extends PersyncDto>
-    extends PersistentSyncInterface<T> {
+    implements PersistentSyncInterface<T> {
   @protected
   final PersyncDao<T> dao;
   PersyncLocalRepository(this.dao);
