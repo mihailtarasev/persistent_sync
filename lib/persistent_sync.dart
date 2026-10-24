@@ -21,19 +21,29 @@ abstract interface class PersistentSyncInterface<T> {
   Future<T?> upsertItem(T item);
   Future<List<T>?> upsertItems(List<T> items);
   Future<dynamic> deleteItems({dynamic filter});
-  Future<bool> setCache(List<T> items);
-  Future<bool> resetCache(List<T> items);
   dynamic get persyncStatus;
 }
 
-class PersistentSync<T extends PersyncDto> extends PersistentSyncInterface<T> {
+abstract interface class PersistentSyncCachedInterface<T> {
   List<T> cached = [];
+  int get page;
+  int get perPage;
+  Future<bool> setCache(List<T> items);
+  Future<bool> resetCache(List<T> items);
+  void updateRepositoryType(bool isRemoteCache);
+}
+
+class PersistentSync<T extends PersyncDto>
+    implements PersistentSyncInterface<T>, PersistentSyncCachedInterface<T> {
   final PersistentSyncInterface<T> _localRepository;
   final PersistentSyncInterface<T> _cachedRemoteRepository;
   late PersistentSyncInterface<T> _currentRepository;
+  @override
+  List<T> cached = [];
+  @override
   final int page;
+  @override
   final int perPage;
-  List<T> get items => cached;
   @override
   dynamic get persyncStatus => _currentRepository.persyncStatus;
 
@@ -118,6 +128,7 @@ class PersistentSync<T extends PersyncDto> extends PersistentSyncInterface<T> {
     return true;
   }
 
+  @override
   void updateRepositoryType(bool isRemoteCache) {
     cached = [];
     _currentRepository = isRemoteCache

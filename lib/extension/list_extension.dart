@@ -26,7 +26,7 @@ extension ListExtensions<E> on List<E> {
   List<E> immutableUpsert(List<E> newList, dynamic Function(E item) idSelector,
       {toBegin = true}) {
     final newIds = newList.map(idSelector).toSet();
-    final cleanList = this.where((it) => !newIds.contains(idSelector(it)));
+    final cleanList = where((it) => !newIds.contains(idSelector(it)));
     return toBegin ? [...newList, ...cleanList] : [...cleanList, ...newList];
   }
 

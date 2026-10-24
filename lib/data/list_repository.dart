@@ -1,59 +1,52 @@
+import 'package:persistent_sync/data/dto.dart';
 import 'package:persistent_sync/data/filter_dto.dart';
-import 'package:persistent_sync/data/list_dto.dart';
+import 'package:persistent_sync/data/list_entity.dart';
 import 'package:persistent_sync/persistent_sync.dart';
 
-abstract interface class PersyncListRepository<T extends PersyncListDto> {
-  final PersistentSync<T> repository;
-  const PersyncListRepository(this.repository);
-  // Получить список на текущий момент
-  Future<List<T>> getListRows();
-
-  int get perPage;
-
-  dynamic get filter => null;
-
-  // Запросить новые элементы списка
-  Future<(bool, List<T>?)> getResponse(int page);
-
-  // Добавить новые элементы в текущий список
-  Future<void> insertListRows(List<T>? listCards);
-
-  // Обновить кеш
-  Future<bool> resetCache();
+abstract interface class PersyncListRepository<T>
+    implements PersistentSyncCachedInterface<T> {
+  Future<List<T>?>? getItems({PersyncFilterDto? filter});
 }
 
-class PersyncListRepositoryImpl<T extends PersyncListDto>
+abstract class PersyncListRepositoryImpl<T extends PersyncListEntity>
     implements PersyncListRepository<T> {
-  @override
-  final PersistentSync<T> repository;
-  const PersyncListRepositoryImpl(this.repository);
+  final PersistentSync persync;
+  PersyncListRepositoryImpl(this.persync);
 
   @override
-  int get perPage => repository.perPage;
+  int get perPage => persync.perPage;
 
   @override
-  Future<bool> resetCache() async {
-    return repository.resetCache(repository.cached.take(perPage).toList());
+  int get page => persync.page;
+
+  @override
+  List<T> get cached => getEntityList(persync.cached)!;
+
+  @override
+  set cached(List<T> value) {
+    persync.cached = getDtoList(value);
   }
 
   @override
-  Future<List<T>> getListRows() async {
-    return repository.items;
+  Future<bool> resetCache(List<T> items) async =>
+      persync.resetCache(getDtoList(items));
+
+  @override
+  Future<bool> setCache(List<T> items) => persync.setCache(getDtoList(items));
+
+  @override
+  Future<List<T>?>? getItems({PersyncFilterDto? filter}) async {
+    final items = await persync.getItems(filter: filter);
+    return getEntityList(items);
   }
 
   @override
-  Future<(bool, List<T>?)> getResponse(int page) async {
-    final filter = PersyncFilterDto(page: page, perPage: perPage);
-    final items = await repository.getItems(filter: filter);
-    final success = items != null;
-    return Future.value((success, items));
-  }
+  void updateRepositoryType(bool isRemoteCache) =>
+      persync.updateRepositoryType(isRemoteCache);
 
-  @override
-  Future<void> insertListRows(List<T>? listCards) async {
-    await repository.setCache(listCards);
-  }
+  List<PersyncDto> getDtoList(List<T> items);
 
-  @override
-  get filter => true;
+  List<T>? getEntityList(List<PersyncDto>? items);
+
+  T? getEntity(PersyncDto? item);
 }
