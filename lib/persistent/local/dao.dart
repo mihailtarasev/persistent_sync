@@ -1,6 +1,6 @@
 import 'package:persistent_sync/data/filter_dto.dart';
 
-abstract class PersyncDao<T> {
+mixin PersyncDao<T> {
   dynamic persyncStatus;
 
   Future<T?> createItem(T item) => Future.value();

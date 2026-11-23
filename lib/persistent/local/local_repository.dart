@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:persistent_sync/data/dto.dart';
 import 'package:persistent_sync/data/filter_dto.dart';
 import 'package:persistent_sync/persistent/local/dao.dart';
 import 'package:persistent_sync/persistent_sync.dart';
 
-class PersyncLocalRepository<T extends PersyncDto>
-    implements PersistentSyncInterface<T> {
+class PersyncLocalRepository<T> implements PersistentSyncInterface<T> {
   @protected
   final PersyncDao<T> dao;
   PersyncLocalRepository(this.dao);
@@ -35,13 +33,4 @@ class PersyncLocalRepository<T extends PersyncDto>
   @override
   Future<List<T>?> deleteItems({dynamic filter}) =>
       dao.deleteItems(filter: filter);
-
-  @override
-  Future<bool> setCache(List<T> items) async {
-    await dao.upsertItems(items);
-    return true;
-  }
-
-  @override
-  Future<bool> resetCache(List<T> items) => Future.value(true);
 }

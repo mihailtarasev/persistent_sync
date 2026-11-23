@@ -28,8 +28,8 @@ abstract interface class PersistentSyncCachedInterface<T> {
   List<T> cached = [];
   int get page;
   int get perPage;
-  Future<bool> setCache(List<T> items);
-  Future<bool> resetCache(List<T> items);
+  Future<bool> addToCached(List<T> items);
+  Future<bool> resetCached(List<T> items);
   void updateRepositoryType(bool isRemoteCache);
 }
 
@@ -61,7 +61,7 @@ class PersistentSync<T extends PersyncDto>
     final items = await getItems(
       filter: PersyncFilterDto(page: page, perPage: perPage),
     );
-    resetCache(items);
+    resetCached(items);
     return Future.value(items);
   }
 
@@ -115,14 +115,14 @@ class PersistentSync<T extends PersyncDto>
   }
 
   @override
-  Future<bool> resetCache(List<T>? items) async {
+  Future<bool> resetCached(List<T>? items) async {
     if (items == null) return false;
     cached = items;
     return true;
   }
 
   @override
-  Future<bool> setCache(List<T>? items) async {
+  Future<bool> addToCached(List<T>? items) async {
     if (items == null) return false;
     cached.addAll(items);
     return true;

@@ -1,7 +1,6 @@
-import 'package:persistent_sync/data/dto.dart';
 import 'package:persistent_sync/data/filter_dto.dart';
 
-abstract class PersyncNetworkHandler<T extends PersyncDto> {
+abstract class PersyncNetworkHandler<T> {
   dynamic persyncStatus;
 
   Future<T?> handleCreateItemRequest(T item) => Future.value();

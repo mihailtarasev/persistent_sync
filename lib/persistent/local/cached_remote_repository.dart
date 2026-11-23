@@ -1,11 +1,9 @@
-import 'package:persistent_sync/data/dto.dart';
 import 'package:persistent_sync/data/filter_dto.dart';
 import 'package:persistent_sync/persistent/local/local_repository.dart';
 import 'package:persistent_sync/persistent/remote/remote_repository.dart';
 import 'package:persistent_sync/persistent_sync.dart';
 
-class PersyncCachedRemoteRepository<T extends PersyncDto>
-    implements PersistentSyncInterface<T> {
+class PersyncCachedRemoteRepository<T> implements PersistentSyncInterface<T> {
   final PersyncRemoteRepository<T> remoteRepository;
   final PersyncLocalRepository<T> remoteCacheRepository;
 
@@ -35,8 +33,7 @@ class PersyncCachedRemoteRepository<T extends PersyncDto>
     final remoteCache = await remoteCacheRepository.getItem(filter: filter);
     if (remoteCache != null) return remoteCache;
     final remote = await remoteRepository.getItem(filter: filter);
-    if (remote == null) return null;
-    await setCache([remote]);
+    if (remote != null) await remoteCacheRepository.upsertItems([remote]);
     return remote;
   }
 
@@ -45,8 +42,7 @@ class PersyncCachedRemoteRepository<T extends PersyncDto>
     final remoteCache = await remoteCacheRepository.getItems(filter: filter);
     if (remoteCache != null) return remoteCache;
     final remote = await remoteRepository.getItems(filter: filter);
-    if (remote == null) return null;
-    await setCache(remote);
+    if (remote != null) await remoteCacheRepository.upsertItems(remote);
     return remote;
   }
 
@@ -69,15 +65,5 @@ class PersyncCachedRemoteRepository<T extends PersyncDto>
     final remote = await remoteRepository.deleteItems(filter: filter);
     if (remote != null) await remoteCacheRepository.deleteItems(filter: filter);
     return remote;
-  }
-
-  @override
-  Future<bool> setCache(List<T> items) async {
-    return await remoteCacheRepository.setCache(items);
-  }
-
-  @override
-  Future<bool> resetCache(List<T> items) {
-    return Future.value(true);
   }
 }

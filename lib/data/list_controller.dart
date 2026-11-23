@@ -1,8 +1,7 @@
 import 'package:persistent_sync/data/filter_dto.dart';
-import 'package:persistent_sync/data/list_entity.dart';
 import 'package:persistent_sync/data/list_repository.dart';
 
-abstract interface class PersyncListController<T extends PersyncListEntity> {
+abstract interface class PersyncListController<T> {
   final PersyncListRepository<T> repository;
   const PersyncListController(this.repository);
   // Получить список на текущий момент
@@ -16,14 +15,13 @@ abstract interface class PersyncListController<T extends PersyncListEntity> {
   Future<(bool, List<T>?)> getResponse(int page);
 
   // Добавить новые элементы в текущий список
-  Future<void> insertListRows(List<T> listCards);
+  Future<void> addListRows(List<T> listCards);
 
   // Обновить кеш
-  Future<bool> resetCache();
+  Future<bool> resetCached();
 }
 
-class PersyncListControllerImpl<T extends PersyncListEntity>
-    implements PersyncListController<T> {
+class PersyncListControllerImpl<T> implements PersyncListController<T> {
   @override
   final PersyncListRepository<T> repository;
   const PersyncListControllerImpl(this.repository);
@@ -32,8 +30,8 @@ class PersyncListControllerImpl<T extends PersyncListEntity>
   int get perPage => repository.perPage;
 
   @override
-  Future<bool> resetCache() async {
-    return repository.resetCache(repository.cached.take(perPage).toList());
+  Future<bool> resetCached() async {
+    return repository.resetCached(repository.cached.take(perPage).toList());
   }
 
   @override
@@ -48,8 +46,8 @@ class PersyncListControllerImpl<T extends PersyncListEntity>
   }
 
   @override
-  Future<void> insertListRows(List<T> listCards) async {
-    await repository.setCache(listCards);
+  Future<void> addListRows(List<T> listCards) async {
+    await repository.addToCached(listCards);
   }
 
   @override
