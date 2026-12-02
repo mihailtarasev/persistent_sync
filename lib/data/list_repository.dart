@@ -27,7 +27,7 @@ abstract class PersyncListRepositoryImpl<T>
   }
 
   @override
-  Future<bool> resetCached(List<T> items) async =>
+  Future<void> resetCached(List<T> items) async =>
       persync.resetCached(getDtoList(items));
 
   @override

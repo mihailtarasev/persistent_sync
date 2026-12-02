@@ -18,7 +18,7 @@ abstract interface class PersyncListController<T> {
   Future<void> addListRows(List<T> listCards);
 
   // Обновить кеш
-  Future<bool> resetCached();
+  Future<void> resetCached();
 }
 
 class PersyncListControllerImpl<T> implements PersyncListController<T> {
@@ -30,7 +30,7 @@ class PersyncListControllerImpl<T> implements PersyncListController<T> {
   int get perPage => repository.perPage;
 
   @override
-  Future<bool> resetCached() async {
+  Future<void> resetCached() async {
     return repository.resetCached(repository.cached.take(perPage).toList());
   }
 

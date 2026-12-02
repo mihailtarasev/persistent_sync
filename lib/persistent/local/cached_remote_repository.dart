@@ -11,8 +11,6 @@ class PersyncCachedRemoteRepository<T> implements PersistentSyncInterface<T> {
     this.remoteRepository,
     this.remoteCacheRepository,
   );
-  @override
-  dynamic get persyncStatus => remoteRepository.persyncStatus;
 
   @override
   Future<T?> createItem(T item) async {
@@ -33,16 +31,18 @@ class PersyncCachedRemoteRepository<T> implements PersistentSyncInterface<T> {
     final remoteCache = await remoteCacheRepository.getItem(filter: filter);
     if (remoteCache != null) return remoteCache;
     final remote = await remoteRepository.getItem(filter: filter);
-    if (remote != null) await remoteCacheRepository.upsertItems([remote]);
+    if (remote != null) await remoteCacheRepository.upsertItem(remote);
     return remote;
   }
 
   @override
   Future<List<T>?> getItems({PersyncFilterDto? filter}) async {
     final remoteCache = await remoteCacheRepository.getItems(filter: filter);
-    if (remoteCache != null) return remoteCache;
+    if (remoteCache != null && remoteCache.isNotEmpty) return remoteCache;
     final remote = await remoteRepository.getItems(filter: filter);
-    if (remote != null) await remoteCacheRepository.upsertItems(remote);
+    if (remote != null && remote.isNotEmpty) {
+      await remoteCacheRepository.upsertItems(remote);
+    }
     return remote;
   }
 

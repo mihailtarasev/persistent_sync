@@ -10,9 +10,6 @@ class PersyncRemoteRepository<T> implements PersistentSyncInterface<T> {
   PersyncRemoteRepository(this.network);
 
   @override
-  dynamic get persyncStatus => network.persyncStatus;
-
-  @override
   Future<T?> createItem(T item) => network.handleCreateItemRequest(item);
 
   @override
@@ -21,7 +18,7 @@ class PersyncRemoteRepository<T> implements PersistentSyncInterface<T> {
 
   @override
   Future<T?> getItem({dynamic filter}) async =>
-      await network.handleGetItemRequest();
+      await network.handleGetItemRequest(filter: filter);
 
   @override
   Future<List<T>?> getItems({PersyncFilterDto? filter}) =>
