@@ -1,4 +1,3 @@
-import 'package:persistent_sync/data/filter_dto.dart';
 import 'package:persistent_sync/data/list_repository.dart';
 
 abstract interface class PersyncListController<T> {
@@ -39,7 +38,7 @@ class PersyncListControllerImpl<T> implements PersyncListController<T> {
 
   @override
   Future<(bool, List<T>?)> getResponse(int page) async {
-    final filter = PersyncFilterDto(page: page, perPage: perPage);
+    final filter = {page: page, perPage: perPage};
     final items = await repository.getItems(filter: filter);
     final success = items != null;
     return Future.value((success, items));

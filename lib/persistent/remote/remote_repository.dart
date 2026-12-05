@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:persistent_sync/data/filter_dto.dart';
 import 'package:persistent_sync/network/network_handler.dart';
 import 'package:persistent_sync/persistent_sync.dart';
 
@@ -21,7 +20,7 @@ class PersyncRemoteRepository<T> implements PersistentSyncInterface<T> {
       await network.handleGetItemRequest(filter: filter);
 
   @override
-  Future<List<T>?> getItems({PersyncFilterDto? filter}) =>
+  Future<List<T>?> getItems({dynamic filter}) =>
       network.handleGetItemsRequest(filter: filter);
 
   @override

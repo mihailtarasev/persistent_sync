@@ -1,5 +1,3 @@
-import 'package:persistent_sync/data/filter_dto.dart';
-
 mixin PersyncDao<T> {
   dynamic persyncStatus;
 
@@ -9,7 +7,7 @@ mixin PersyncDao<T> {
 
   Future<T?> getItem({dynamic filter}) => Future.value();
 
-  Future<List<T>?> getItems({PersyncFilterDto? filter}) => Future.value();
+  Future<List<T>?> getItems({dynamic filter}) => Future.value();
 
   Future<T?> upsertItem(T item) => Future.value();
 

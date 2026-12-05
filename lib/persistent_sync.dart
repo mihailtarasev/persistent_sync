@@ -1,5 +1,4 @@
 import 'package:persistent_sync/data/dto.dart';
-import 'package:persistent_sync/data/filter_dto.dart';
 import 'package:persistent_sync/extension/list_extension.dart';
 
 /// КЕШИРОВАНИЕ ЛОКАЛЬНЫЙ И ВНЕШНИЙ РЕПОЗИТОРИЙ
@@ -17,7 +16,7 @@ abstract interface class PersistentSyncInterface<T> {
   Future<T?> createItem(T item);
   Future<List<T>?> createItems(List<T> items);
   Future<T?> getItem({dynamic filter});
-  Future<List<T>?>? getItems({PersyncFilterDto? filter});
+  Future<List<T>?>? getItems({dynamic filter});
   Future<T?> upsertItem(T item);
   Future<List<T>?> upsertItems(List<T> items);
   Future<dynamic> deleteItems({dynamic filter});
@@ -55,9 +54,7 @@ class PersistentSync<T extends PersyncDto>
 
   Future<List<T>?> restore(bool isRemoteCache) async {
     updateRepositoryType(isRemoteCache);
-    final items = await getItems(
-      filter: PersyncFilterDto(page: page, perPage: perPage),
-    );
+    final items = await getItems(filter: {page: page, perPage: perPage});
     if (items != null) resetCached(items);
     return Future.value(items);
   }
@@ -84,7 +81,7 @@ class PersistentSync<T extends PersyncDto>
   }
 
   @override
-  Future<List<T>?>? getItems({PersyncFilterDto? filter}) async {
+  Future<List<T>?>? getItems({dynamic filter}) async {
     final result = await _currentRepository.getItems(filter: filter);
     if (result != null) cached.upsertBegin(result, (e) => e.id);
     return result;

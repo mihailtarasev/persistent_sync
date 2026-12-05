@@ -1,4 +1,3 @@
-import 'package:persistent_sync/data/filter_dto.dart';
 import 'package:persistent_sync/persistent/local/local_repository.dart';
 import 'package:persistent_sync/persistent/remote/remote_repository.dart';
 import 'package:persistent_sync/persistent_sync.dart';
@@ -36,7 +35,7 @@ class PersyncCachedRemoteRepository<T> implements PersistentSyncInterface<T> {
   }
 
   @override
-  Future<List<T>?> getItems({PersyncFilterDto? filter}) async {
+  Future<List<T>?> getItems({dynamic filter}) async {
     final remoteCache = await remoteCacheRepository.getItems(filter: filter);
     if (remoteCache != null && remoteCache.isNotEmpty) return remoteCache;
     final remote = await remoteRepository.getItems(filter: filter);

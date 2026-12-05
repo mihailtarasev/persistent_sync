@@ -1,10 +1,9 @@
 import 'package:persistent_sync/data/dto.dart';
-import 'package:persistent_sync/data/filter_dto.dart';
 import 'package:persistent_sync/persistent_sync.dart';
 
 abstract interface class PersyncListRepository<T>
     implements PersistentSyncCachedInterface<T> {
-  Future<List<T>?>? getItems({PersyncFilterDto? filter});
+  Future<List<T>?>? getItems({dynamic filter});
 }
 
 abstract class PersyncListRepositoryImpl<T>
@@ -35,7 +34,7 @@ abstract class PersyncListRepositoryImpl<T>
       persync.addToCached(getDtoList(items));
 
   @override
-  Future<List<T>?>? getItems({PersyncFilterDto? filter}) async {
+  Future<List<T>?>? getItems({dynamic filter}) async {
     final items = await persync.getItems(filter: filter);
     return getEntityList(items);
   }

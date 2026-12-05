@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:persistent_sync/data/filter_dto.dart';
 import 'package:persistent_sync/persistent/local/dao.dart';
 import 'package:persistent_sync/persistent_sync.dart';
 
@@ -7,9 +6,6 @@ class PersyncLocalRepository<T> implements PersistentSyncInterface<T> {
   @protected
   final PersyncDao<T> dao;
   PersyncLocalRepository(this.dao);
-
-  @override
-  dynamic get persyncStatus => dao.persyncStatus;
 
   @override
   Future<T?> createItem(T item) => dao.createItem(item);
@@ -21,8 +17,7 @@ class PersyncLocalRepository<T> implements PersistentSyncInterface<T> {
   Future<T?> getItem({dynamic filter}) => dao.getItem(filter: filter);
 
   @override
-  Future<List<T>?> getItems({PersyncFilterDto? filter}) =>
-      dao.getItems(filter: filter);
+  Future<List<T>?> getItems({dynamic filter}) => dao.getItems(filter: filter);
 
   @override
   Future<T?> upsertItem(T item) => dao.upsertItem(item);
