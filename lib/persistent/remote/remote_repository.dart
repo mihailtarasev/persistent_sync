@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:persistent_sync/interface/persync_interface.dart';
 import 'package:persistent_sync/network/network_handler.dart';
-import 'package:persistent_sync/persistent_sync.dart';
 
-class PersyncRemoteRepository<T> implements PersistentSyncInterface<T> {
+class PersyncRemoteRepository<T> implements PersyncInterface<T> {
   @protected
   final PersyncNetworkHandler<T> network;
 

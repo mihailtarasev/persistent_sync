@@ -11,6 +11,17 @@ and the Flutter guide for
 [developing packages and plugins](https://flutter.dev/to/develop-packages).
 -->
 
+
+КЕШИРОВАНИЕ ЛОКАЛЬНЫЙ И ВНЕШНИЙ РЕПОЗИТОРИЙ
+Локальный репозиторий кеширует Инкогнито и Пользователя Внешнего репозитория (ПВР)
+Инкогнито для userId == 0, иначе ПВР
+Алгоритм кеширования:
+Для Инкогнито, _cached берет из Drift
+Для ПВЗ:
+_cached берет из Drift, если есть данные,
+иначе запрашивает данные с (Внешнего Репозитория) и пишет в Drift
+LogOut стирает данные ПВР из Drift, для синхронизации кеш и ПВР
+
 TODO: Put a short description of the package here that helps potential users
 know whether this package might be useful for them.
 

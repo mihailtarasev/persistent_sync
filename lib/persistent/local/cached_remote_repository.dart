@@ -1,8 +1,8 @@
+import 'package:persistent_sync/interface/persync_interface.dart';
 import 'package:persistent_sync/persistent/local/local_repository.dart';
 import 'package:persistent_sync/persistent/remote/remote_repository.dart';
-import 'package:persistent_sync/persistent_sync.dart';
 
-class PersyncCachedRemoteRepository<T> implements PersistentSyncInterface<T> {
+class PersyncCachedRemoteRepository<T> implements PersyncInterface<T> {
   final PersyncRemoteRepository<T> remoteRepository;
   final PersyncLocalRepository<T> remoteCacheRepository;
 

@@ -1,9 +1,11 @@
 import 'package:persistent_sync/data/dto.dart';
+import 'package:persistent_sync/interface/persync_cached_interface.dart';
 import 'package:persistent_sync/persistent_sync.dart';
 
 abstract interface class PersyncListRepository<T>
-    implements PersistentSyncCachedInterface<T> {
+    implements PersyncCachedInterface<T> {
   Future<List<T>?>? getItems({dynamic filter});
+  int get perPage;
 }
 
 abstract class PersyncListRepositoryImpl<T>
@@ -12,10 +14,7 @@ abstract class PersyncListRepositoryImpl<T>
   PersyncListRepositoryImpl(this.persync);
 
   @override
-  int get perPage => persync.perPage;
-
-  @override
-  int get page => persync.page;
+  int get perPage => 0;
 
   @override
   List<T> get cached => getEntityList(persync.cached)!;
@@ -30,7 +29,7 @@ abstract class PersyncListRepositoryImpl<T>
       persync.resetCached(getDtoList(items));
 
   @override
-  Future<bool> addToCached(List<T> items) =>
+  Future<void> addToCached(List<T> items) =>
       persync.addToCached(getDtoList(items));
 
   @override
