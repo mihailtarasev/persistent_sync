@@ -17,14 +17,21 @@ extension ListExtensions<E> on List<E> {
     addAll(map.values);
   }
 
-  void upsertBegin(List<E> newList, dynamic Function(E item) idSelector) {
-    final items = immutableUpsert(newList, idSelector);
+  void upsertBegin(
+    List<E> newList,
+    dynamic Function(E item) idSelector, {
+    toBegin = true,
+  }) {
+    final items = immutableUpsert(newList, idSelector, toBegin: toBegin);
     clear();
     addAll(items);
   }
 
-  List<E> immutableUpsert(List<E> newList, dynamic Function(E item) idSelector,
-      {toBegin = true}) {
+  List<E> immutableUpsert(
+    List<E> newList,
+    dynamic Function(E item) idSelector, {
+    toBegin = true,
+  }) {
     final newIds = newList.map(idSelector).toSet();
     final cleanList = where((it) => !newIds.contains(idSelector(it)));
     return toBegin ? [...newList, ...cleanList] : [...cleanList, ...newList];

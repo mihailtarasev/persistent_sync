@@ -56,7 +56,9 @@ class PersistentSync<T extends PersyncDto>
   Future<List<T>?>? getItems({dynamic filter}) async {
     await _validator?.getItems(filter: filter);
     final result = await _currentRepository.getItems(filter: filter);
-    if (result != null) cached.upsertBegin(result, (e) => e.id);
+    if (result != null) {
+      cached.upsertBegin(result, (e) => e.id, toBegin: false);
+    }
     return result;
   }
 
@@ -64,7 +66,9 @@ class PersistentSync<T extends PersyncDto>
   Future<T?> upsertItem(T item) async {
     await _validator?.upsertItem(item);
     final result = await _currentRepository.upsertItem(item);
-    if (result != null) cached.upsertBegin([result], (e) => e.id);
+    if (result != null) {
+      cached.upsertBegin([result], (e) => e.id);
+    }
     return result;
   }
 

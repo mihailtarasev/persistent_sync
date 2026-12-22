@@ -11,7 +11,7 @@ abstract interface class PersyncListController<T> {
   dynamic get filter => null;
 
   // Запросить новые элементы списка
-  Future<(bool, List<T>?)> getResponse(int page);
+  Future<(bool, List<T>?)> getResponse(int page, {dynamic filter});
 
   // Добавить новые элементы в текущий список
   Future<void> addListRows(List<T> listCards);
@@ -37,8 +37,7 @@ class PersyncListControllerImpl<T> implements PersyncListController<T> {
   Future<List<T>> getListRows() async => repository.cached;
 
   @override
-  Future<(bool, List<T>?)> getResponse(int page) async {
-    final filter = {"page": page, "perPage": perPage};
+  Future<(bool, List<T>?)> getResponse(int page, {dynamic filter}) async {
     final items = await repository.getItems(filter: filter);
     final success = items != null;
     return Future.value((success, items));
