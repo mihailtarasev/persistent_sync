@@ -7,9 +7,9 @@ import 'package:persistent_sync/interface/persync_validator_interface.dart';
 class PersistentSync<T extends PersyncDto>
     implements PersyncInterface<T>, PersyncCachedInterface<T> {
   final PersyncValidatorInterface? _validator;
-  final PersyncInterface<T> _localRepository;
-  final PersyncInterface<T> _cachedRemoteRepository;
-  late PersyncInterface<T> _currentRepository;
+  final PersyncInterface<T>? _localRepository;
+  final PersyncInterface<T>? _cachedRemoteRepository;
+  late PersyncInterface<T>? _currentRepository;
   @override
   List<T> cached = [];
 
@@ -24,14 +24,14 @@ class PersistentSync<T extends PersyncDto>
   Future<List<T>?> restore(bool isRemoteCache, {dynamic filter}) async {
     updateRepositoryType(isRemoteCache);
     final items = await getItems(filter: filter);
-    if (items != null) resetCached(items);
+    if (items != null) await resetCached(items);
     return Future.value(items);
   }
 
   @override
   Future<T?> createItem(T item) async {
     await _validator?.createItem(item);
-    final result = await _currentRepository.createItem(item);
+    final result = await _currentRepository?.createItem(item);
     if (result != null) cached.upsertBegin([result], (e) => e.id);
     return result;
   }
@@ -39,7 +39,7 @@ class PersistentSync<T extends PersyncDto>
   @override
   Future<List<T>?> createItems(List<T> items) async {
     await _validator?.createItems(items);
-    final result = await _currentRepository.createItems(items);
+    final result = await _currentRepository?.createItems(items);
     if (result != null) cached.upsertBegin(result, (e) => e.id);
     return result;
   }
@@ -47,7 +47,7 @@ class PersistentSync<T extends PersyncDto>
   @override
   Future<T?> getItem({dynamic filter}) async {
     await _validator?.getItem(filter: filter);
-    final result = await _currentRepository.getItem(filter: filter);
+    final result = await _currentRepository?.getItem(filter: filter);
     if (result != null) cached.upsertBegin([result], (e) => e.id);
     return result;
   }
@@ -55,7 +55,7 @@ class PersistentSync<T extends PersyncDto>
   @override
   Future<List<T>?>? getItems({dynamic filter}) async {
     await _validator?.getItems(filter: filter);
-    final result = await _currentRepository.getItems(filter: filter);
+    final result = await _currentRepository?.getItems(filter: filter);
     if (result != null) {
       cached.upsertBegin(result, (e) => e.id, toBegin: false);
     }
@@ -65,7 +65,7 @@ class PersistentSync<T extends PersyncDto>
   @override
   Future<T?> upsertItem(T item) async {
     await _validator?.upsertItem(item);
-    final result = await _currentRepository.upsertItem(item);
+    final result = await _currentRepository?.upsertItem(item);
     if (result != null) {
       cached.upsertBegin([result], (e) => e.id);
     }
@@ -75,7 +75,7 @@ class PersistentSync<T extends PersyncDto>
   @override
   Future<List<T>?> upsertItems(List<T> items) async {
     await _validator?.upsertItems(items);
-    final result = await _currentRepository.upsertItems(items);
+    final result = await _currentRepository?.upsertItems(items);
     if (result != null) cached.upsertBegin(result, (e) => e.id);
     return result;
   }
@@ -83,7 +83,7 @@ class PersistentSync<T extends PersyncDto>
   @override
   Future<List<T>?> deleteItems({dynamic filter}) async {
     await _validator?.deleteItems(filter: filter);
-    final items = await _currentRepository.deleteItems(filter: filter);
+    final items = await _currentRepository?.deleteItems(filter: filter);
     if (items != null) cached.removeBy(items, (it) => it.id);
     return items;
   }
