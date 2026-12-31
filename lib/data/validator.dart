@@ -23,4 +23,7 @@ class PersyncValidator<T> implements PersyncValidatorInterface<T> {
 
   @override
   Future<void> deleteItems({dynamic filter}) => Future.value();
+
+  @override
+  Future<void> deleteCache({dynamic filter}) => Future.value();
 }

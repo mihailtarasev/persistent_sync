@@ -89,6 +89,14 @@ class PersistentSync<T extends PersyncDto>
   }
 
   @override
+  Future<List<T>?> deleteCache({dynamic filter}) async {
+    await _validator?.deleteCache(filter: filter);
+    final items = await _currentRepository?.deleteCache(filter: filter);
+    if (items != null) cached.removeBy(items, (it) => it.id);
+    return items;
+  }
+
+  @override
   Future<void> resetCached(List<T> items) async {
     cached = items;
   }

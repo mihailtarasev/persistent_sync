@@ -1,9 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:persistent_sync/exception/persync_except.dart';
 import 'package:persistent_sync/interface/persync_interface.dart';
 import 'package:persistent_sync/network/network_handler.dart';
 
 class PersyncRemoteRepository<T> implements PersyncInterface<T> {
-  @protected
   final PersyncNetworkHandler<T> network;
 
   PersyncRemoteRepository(this.network);
@@ -33,4 +32,8 @@ class PersyncRemoteRepository<T> implements PersyncInterface<T> {
   @override
   Future<dynamic> deleteItems({dynamic filter}) =>
       network.handleDeleteItemsRequest();
+
+  @override
+  Future<List<T>?> deleteCache({dynamic filter}) =>
+      throw PersyncExcept(toString());
 }

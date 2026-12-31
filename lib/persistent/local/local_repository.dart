@@ -1,9 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:persistent_sync/interface/persync_interface.dart';
 import 'package:persistent_sync/persistent/local/dao.dart';
 
 class PersyncLocalRepository<T> implements PersyncInterface<T> {
-  @protected
   final PersyncDao<T> dao;
   PersyncLocalRepository(this.dao);
 
@@ -28,4 +26,8 @@ class PersyncLocalRepository<T> implements PersyncInterface<T> {
   @override
   Future<List<T>?> deleteItems({dynamic filter}) =>
       dao.deleteItems(filter: filter);
+
+  @override
+  Future<List<T>?> deleteCache({dynamic filter}) =>
+      dao.deleteCache(filter: filter);
 }

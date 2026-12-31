@@ -65,4 +65,9 @@ class PersyncCachedRemoteRepository<T> implements PersyncInterface<T> {
     if (remote != null) await remoteCacheRepository.deleteItems(filter: filter);
     return remote;
   }
+
+  @override
+  Future<List<T>?> deleteCache({dynamic filter}) async {
+    return await remoteCacheRepository.deleteItems(filter: filter);
+  }
 }

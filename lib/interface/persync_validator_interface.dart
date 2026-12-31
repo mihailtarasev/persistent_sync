@@ -7,4 +7,5 @@ abstract interface class PersyncValidatorInterface<T> {
   Future<void> upsertItem(T item);
   Future<void> upsertItems(List<T> items);
   Future<void> deleteItems({dynamic filter});
+  Future<void> deleteCache({dynamic filter});
 }

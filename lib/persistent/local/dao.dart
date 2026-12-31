@@ -20,4 +20,7 @@ mixin PersyncDao<T> {
 
   Future<List<T>?> deleteItems({dynamic filter}) =>
       throw PersyncExcept(toString());
+
+  Future<List<T>?> deleteCache({dynamic filter}) =>
+      throw PersyncExcept(toString());
 }

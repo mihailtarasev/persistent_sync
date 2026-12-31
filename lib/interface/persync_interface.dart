@@ -7,4 +7,5 @@ abstract interface class PersyncInterface<T> {
   Future<T?> upsertItem(T item);
   Future<List<T>?> upsertItems(List<T> items);
   Future<dynamic> deleteItems({dynamic filter});
+  Future<List<T>?> deleteCache({dynamic filter});
 }
